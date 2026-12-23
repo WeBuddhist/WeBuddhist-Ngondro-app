@@ -35,6 +35,7 @@ concurrency:
 
 jobs:
   build-and-deploy:
+    if: ${{ github.repository == 'WeBuddhist/WeBuddhist-app' }}
     name: Build & deploy
     runs-on: ubuntu-latest
     timeout-minutes: 30
