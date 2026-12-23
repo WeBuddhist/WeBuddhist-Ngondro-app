@@ -18,7 +18,7 @@ struct VerseWidget: Widget {
       VerseWidgetView(entry: entry)
     }
     .configurationDisplayName("Verse of the day")
-    .description("A verse from WeBuddhist each day.")
+    .description("A verse from Ngondro each day.")
     .supportedFamilies([.systemSmall, .systemMedium])
   }
 }
@@ -62,7 +62,7 @@ struct VerseEntry: TimelineEntry {
       verseDate: dayKey(date),
       label: "Verse of the day",
       ready: "Today's verse is ready.",
-      open: "Open WeBuddhist"
+      open: "Open Ngondro"
     )
   }
 }
@@ -107,7 +107,7 @@ struct VerseProvider: TimelineProvider {
       verseDate: prefs?.string(forKey: "verse_date"),
       label: prefs?.string(forKey: "verse_label") ?? "Verse of the day",
       ready: prefs?.string(forKey: "verse_ready") ?? "Today's verse is ready.",
-      open: prefs?.string(forKey: "verse_open") ?? "Open WeBuddhist"
+      open: prefs?.string(forKey: "verse_open") ?? "Open Ngondro"
     )
   }
 }

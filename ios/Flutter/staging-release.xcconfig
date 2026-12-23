@@ -2,9 +2,9 @@
 #include "Generated.xcconfig"
 #include? "Secrets.xcconfig"
 
-BUNDLE_ID=org.pecha.app.staging
-APP_NAME=[Staging] WeBuddhist
-AUTH0_SCHEME=org.pecha.app.staging
+BUNDLE_ID=com.webuddhist.ngondro.staging
+APP_NAME=[Staging] Ngondro
+AUTH0_SCHEME=com.webuddhist.ngondro.staging
 AIRBRIDGE_APP_NAME=webuddhist
 // Staging has no Firebase app of its own and bundles the prod
 // GoogleService-Info.plist, so it uses that file's REVERSED_CLIENT_ID.
