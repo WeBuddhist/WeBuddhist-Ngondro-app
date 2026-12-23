@@ -17,6 +17,7 @@ concurrency:
 
 jobs:
   sync:
+    if: ${{ github.repository == 'WeBuddhist/WeBuddhist-app' }}
     name: Sync Tolgee and ARB
     runs-on: ubuntu-latest
     timeout-minutes: 30
