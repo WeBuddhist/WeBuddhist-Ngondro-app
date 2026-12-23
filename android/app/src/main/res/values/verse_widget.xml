@@ -4,8 +4,8 @@
 <resources>
     <string name="verse_widget_label">Verse of the day</string>
     <string name="verse_widget_ready">Today\'s verse is ready.</string>
-    <string name="verse_widget_open">Open WeBuddhist</string>
-    <string name="verse_widget_description">A verse from WeBuddhist each day</string>
+    <string name="verse_widget_open">Open Ngondro</string>
+    <string name="verse_widget_description">A verse from Ngondro each day</string>
     <!-- Sample for the widget picker, as in the iOS widget gallery. -->
     <string name="verse_widget_sample_text" translatable="false">All that we are is the result of what we have thought: it is founded on our thoughts, it is made up of our thoughts.</string>
     <string name="verse_widget_sample_source" translatable="false">Dhammapada 1</string>
