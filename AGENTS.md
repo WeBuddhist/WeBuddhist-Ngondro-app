@@ -22,7 +22,7 @@ The WeBuddhist app, in Flutter, and the mother app for community apps. A communi
 
 ## Branches and commits
 - In the mother app, branch from `develop` and open pull requests to `develop`. Never push to `develop` or `main`.
-- In a community app, work on `main`.
+- In this app (Ngondro), branch from `develop` and open pull requests to `develop`. Merging `develop` into `main` sends the app to Google Play's internal testers (`.github/workflows/release-ngondro.yml`), so never push to `main` directly. The version people see is in `brand/ngondro/version.txt`. Updates from the mother app come into `develop` first.
 - Conventional Commits with a scope: `feat(brand): …`, `fix(reader): …`.
 
 ## Brands

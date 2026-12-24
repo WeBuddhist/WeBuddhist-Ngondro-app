@@ -1,0 +1,193 @@
+name: 📿 Release Ngondro
+
+# Push to main -> Ngondro (Android, TESTING server) on Google Play's internal
+# testing track. Nothing here reaches the public.
+#
+# WeBuddhist's own release (release-prod.yml) is off in this repo; this file is
+# separate so that updates from WeBuddhist don't conflict with it.
+#
+# - Version name: brand/ngondro/version.txt, changed by hand.
+# - Build number: this workflow's run counter plus BUILD_NUMBER_OFFSET. Google
+#   Play rejects a number it has already seen, so keep this file's name: a
+#   renamed file starts its counter again at 1.
+#
+# Secrets, in the GitHub environment "google-play" (main branch only):
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_PASSWORD
+#   STAGING_LIBRARY_API_KEY, STAGING_LIBRARY_CHANTS_TAG_ID
+#   LOCATIONIQ_TOKEN            optional: venue search is hidden without it
+#   PLAY_SERVICE_ACCOUNT_JSON   without it, the build is kept on the run's page
+#                               to upload by hand
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:   # the "Run workflow" button; only works on main
+
+concurrency:
+  group: release-ngondro
+  cancel-in-progress: false   # never cancel an upload mid-flight
+
+permissions:
+  contents: read
+
+env:
+  BRAND_FILE: brand/ngondro/brand.json
+  BUILD_NUMBER_OFFSET: 100   # leaves 2-100 free for uploads by hand
+  AAB: build/app/outputs/bundle/prodRelease/app-prod-release.aab
+  MAPPING: build/app/outputs/mapping/prodRelease/mapping.txt
+
+jobs:
+  android:
+    name: Android • internal testing
+    if: ${{ github.repository == 'WeBuddhist/WeBuddhist-Ngondro-app' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    environment: google-play
+    timeout-minutes: 60
+    steps:
+      - name: 📂 Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: 🔢 Read the app's ID and version
+        id: app
+        run: |
+          set -euo pipefail
+          package="$(jq -er .BRAND_PACKAGE_NAME "$BRAND_FILE")"
+          version="$(tr -d '[:space:]' < brand/ngondro/version.txt)"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::brand/ngondro/version.txt must be X.Y.Z (got '$version')."
+            exit 1
+          fi
+          {
+            echo "package=$package"
+            echo "version=$version"
+            echo "build=$(( GITHUB_RUN_NUMBER + BUILD_NUMBER_OFFSET ))"
+          } >> "$GITHUB_OUTPUT"
+
+      # Before the slow steps, so a missing secret fails in seconds.
+      - name: 🔐 Prepare the signing key
+        id: secrets
+        env:
+          ANDROID_KEYSTORE_BASE64:   ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD:      ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_PASSWORD; do
+            [[ -n "${!name}" ]] || missing+=("$name")
+          done
+          if (( ${#missing[@]} > 0 )); then
+            echo "::error::Missing secrets in the google-play environment: ${missing[*]}"
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          if [[ -n "$PLAY_SERVICE_ACCOUNT_JSON" ]]; then
+            echo "play=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "play=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::PLAY_SERVICE_ACCOUNT_JSON is not set, so this build will not be sent to Google Play. Download it from this page instead."
+          fi
+
+      # Analytics stay off: these builds must not send data to WeBuddhist's
+      # PostHog, Clarity or Airbridge projects.
+      - name: 📝 Create the .env files (testing server)
+        env:
+          STAGING_LIBRARY_API_KEY:       ${{ secrets.STAGING_LIBRARY_API_KEY }}
+          STAGING_LIBRARY_CHANTS_TAG_ID: ${{ secrets.STAGING_LIBRARY_CHANTS_TAG_ID }}
+          LOCATIONIQ_TOKEN:              ${{ secrets.LOCATIONIQ_TOKEN }}
+          CLARITY_PROJECT_ID:            ''
+        run: bash ci/scripts/create_env_files.sh staging
+
+      - name: ☕ Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: 🐘 Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: 🐦 Set up Flutter
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2
+        with:
+          channel: stable
+          flutter-version: 3.41.9
+          cache: true
+
+      - name: 📦 flutter pub get
+        run: flutter pub get --enforce-lockfile
+
+      # android/app/build.gradle.kts reads the CM_* variables to sign.
+      - name: 🏗️ Build the app bundle
+        env:
+          CM_KEYSTORE_PATH:     ${{ runner.temp }}/upload.jks
+          CM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CM_KEY_ALIAS:         upload
+          CM_KEY_PASSWORD:      ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION:              ${{ steps.app.outputs.version }}
+          BUILD:                ${{ steps.app.outputs.build }}
+        run: |
+          flutter build appbundle --release \
+            --flavor prod -t lib/main_staging.dart \
+            --dart-define-from-file="$BRAND_FILE" \
+            --build-name "$VERSION" --build-number "$BUILD"
+
+      # Google refuses finished releases from the API while an app's setup is
+      # incomplete ("draft app"), so the next step tries again as a draft.
+      - name: 🚀 Send to Google Play internal testing
+        id: publish
+        if: ${{ steps.secrets.outputs.play == 'true' }}
+        continue-on-error: true
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ steps.app.outputs.package }}
+          releaseFiles: ${{ env.AAB }}
+          mappingFile: ${{ env.MAPPING }}
+          track: internal
+          status: completed
+
+      - name: 📥 Send as a draft instead
+        id: draft
+        if: ${{ steps.publish.outcome == 'failure' }}
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ steps.app.outputs.package }}
+          releaseFiles: ${{ env.AAB }}
+          mappingFile: ${{ env.MAPPING }}
+          track: internal
+          status: draft
+
+      # Kept when Google Play doesn't have it, to upload by hand.
+      - name: 💾 Keep the build on this page
+        if: ${{ !cancelled() && steps.secrets.outputs.play == 'false' || failure() && steps.draft.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ngondro-${{ steps.app.outputs.version }}-${{ steps.app.outputs.build }}
+          path: ${{ env.AAB }}
+          if-no-files-found: warn
+          retention-days: 3
+
+      - name: 🧾 Summary
+        if: ${{ success() }}
+        env:
+          VERSION: ${{ steps.app.outputs.version }}
+          BUILD:   ${{ steps.app.outputs.build }}
+          PLAY:    ${{ steps.secrets.outputs.play }}
+          PUBLISH: ${{ steps.publish.outcome }}
+        run: |
+          {
+            echo "### Ngondro $VERSION ($BUILD), testing server"
+            echo
+            if [[ "$PLAY" != "true" ]]; then
+              echo "Not sent to Google Play. Download the file under **Artifacts** and upload it in Play Console > Internal testing."
+            elif [[ "$PUBLISH" == "success" ]]; then
+              echo "Released to the internal testers."
+            else
+              echo "Uploaded as a **draft**. Publish it in Play Console > Internal testing."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
