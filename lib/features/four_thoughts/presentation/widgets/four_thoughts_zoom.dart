@@ -19,12 +19,20 @@ class _FourThoughtsZoomState extends State<FourThoughtsZoom>
   static const _maxScale = 3.0;
 
   final _view = TransformationController();
-  late final _animation = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 280),
-  )..addListener(_onAnimate);
+  late final AnimationController _animation;
   Matrix4Tween? _move;
   Offset _tapped = Offset.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    // Not on first use: closed without a zoom, that would be in [dispose],
+    // where a ticker can't be made.
+    _animation = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 280),
+    )..addListener(_onAnimate);
+  }
 
   @override
   void dispose() {
