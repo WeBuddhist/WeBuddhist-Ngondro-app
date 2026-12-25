@@ -21,6 +21,10 @@ class HomeScreenConstants {
     maxHeight: searchBarHeight,
   );
   static const double cardSpacing = 16.0;
+
+  /// The four thoughts card's share of the space between the app bar and the
+  /// tabs. What's left shows there is more below.
+  static const double fourThoughtsHeightShare = 0.8;
   static const double emptyStatePadding = 32.0;
   static const double errorIconSize = 48.0;
   static const double errorSpacing = 16.0;

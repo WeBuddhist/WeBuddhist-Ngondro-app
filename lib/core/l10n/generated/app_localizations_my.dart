@@ -6173,4 +6173,22 @@ class AppLocalizationsMy extends AppLocalizations {
 
   @override
   String get home_widget_open_app => 'WeBuddhist ကို ဖွင့်ရန်';
+
+  @override
+  String get four_thoughts_reflect => 'Reflect on this';
+
+  @override
+  String get four_thoughts_show_image => 'Show thangka';
+
+  @override
+  String get four_thoughts_show_verse => 'Show verse';
+
+  @override
+  String get four_thoughts_image_label => 'Thangka painting';
+
+  @override
+  String get four_thoughts_sound_on => 'Turn sound on';
+
+  @override
+  String get four_thoughts_sound_off => 'Turn sound off';
 }

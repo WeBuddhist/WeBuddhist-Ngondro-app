@@ -22,6 +22,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// [homeLiveSettleTimeout] at most), a placeholder the verse's size leads, so
 /// the verse never shows on top and then moves down.
 ///
+/// A brand with the four thoughts on ([fourThoughts]) always leads with them,
+/// so they are met every time the app opens, and nothing waits or moves:
+///
+/// Four thoughts → Live Events → shortcuts → My practices → Verse of the day
+/// → Events
+///
 /// The verse keeps its state (the page the user swiped to) when it moves.
 ///
 /// A null section is left out with the gap below it: the brand has that
@@ -29,12 +35,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class HomeLeadSections extends ConsumerStatefulWidget {
   const HomeLeadSections({
     super.key,
+    this.fourThoughts,
     required this.verseOfDay,
     required this.shortcuts,
     required this.myPractices,
     required this.myEvents,
   });
 
+  final Widget? fourThoughts;
   final Widget verseOfDay;
   final Widget? shortcuts;
   final Widget? myPractices;
@@ -77,10 +85,11 @@ class _HomeLeadSectionsState extends ConsumerState<HomeLeadSections> {
       _settleTimeout?.cancel();
     }
     const gap = SizedBox(height: HomeScreenConstants.cardSpacing);
+    final fourThoughts = widget.fourThoughts;
     final shortcuts = widget.shortcuts;
     final myPractices = widget.myPractices;
     final myEvents = widget.myEvents;
-    if (!_settled) {
+    if (!_settled && fourThoughts == null) {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -103,17 +112,18 @@ class _HomeLeadSectionsState extends ConsumerState<HomeLeadSections> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (fourThoughts != null) ...[fourThoughts, gap],
         if (liveNow) ...[
-          const SizedBox(height: 8),
+          if (fourThoughts == null) const SizedBox(height: 8),
           // With its own spacing below.
           const HomeLiveEventsSection(),
-        ] else ...[
+        ] else if (fourThoughts == null) ...[
           verseOfDay,
           gap,
         ],
         if (shortcuts != null) ...[shortcuts, gap],
         if (myPractices != null) ...[myPractices, gap],
-        if (liveNow) ...[verseOfDay, gap],
+        if (liveNow || fourThoughts != null) ...[verseOfDay, gap],
         if (myEvents != null) myEvents,
       ],
     );

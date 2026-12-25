@@ -12158,4 +12158,46 @@ class TolgeeAppLocalizations extends AppLocalizations {
     'home_widget_open_app',
     () => _fallback.home_widget_open_app,
   );
+
+  @override
+  String get four_thoughts_reflect => TolgeeBridge.get(
+    localeName,
+    'four_thoughts_reflect',
+    () => _fallback.four_thoughts_reflect,
+  );
+
+  @override
+  String get four_thoughts_show_image => TolgeeBridge.get(
+    localeName,
+    'four_thoughts_show_image',
+    () => _fallback.four_thoughts_show_image,
+  );
+
+  @override
+  String get four_thoughts_show_verse => TolgeeBridge.get(
+    localeName,
+    'four_thoughts_show_verse',
+    () => _fallback.four_thoughts_show_verse,
+  );
+
+  @override
+  String get four_thoughts_image_label => TolgeeBridge.get(
+    localeName,
+    'four_thoughts_image_label',
+    () => _fallback.four_thoughts_image_label,
+  );
+
+  @override
+  String get four_thoughts_sound_on => TolgeeBridge.get(
+    localeName,
+    'four_thoughts_sound_on',
+    () => _fallback.four_thoughts_sound_on,
+  );
+
+  @override
+  String get four_thoughts_sound_off => TolgeeBridge.get(
+    localeName,
+    'four_thoughts_sound_off',
+    () => _fallback.four_thoughts_sound_off,
+  );
 }

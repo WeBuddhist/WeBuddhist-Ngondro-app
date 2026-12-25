@@ -33,6 +33,16 @@ abstract final class Brand {
     defaultValue: 'assets/images/webuddhist_logo.png',
   );
 
+  /// The image behind the four thoughts. Empty: a plain dark background.
+  static const String fourThoughtsImage = String.fromEnvironment(
+    'BRAND_FOUR_THOUGHTS_IMAGE',
+  );
+
+  /// The music behind the four thoughts. Empty: no music and no sound button.
+  static const String fourThoughtsAudio = String.fromEnvironment(
+    'BRAND_FOUR_THOUGHTS_AUDIO',
+  );
+
   /// Interface languages, comma-separated language tags.
   static const String languagesSetting = String.fromEnvironment(
     'BRAND_LANGUAGES',
@@ -229,6 +239,18 @@ abstract final class Brand {
     defaultValue: true,
   );
 
+  /// Built for Ngondro, so off unless a brand turns it on.
+  static const bool featureFourThoughts = bool.fromEnvironment(
+    'BRAND_FEATURE_FOUR_THOUGHTS',
+  );
+
+  /// The shortcuts row and My practices on Home. Off, both stay in the
+  /// Practice tab.
+  static const bool featureHomePractices = bool.fromEnvironment(
+    'BRAND_FEATURE_HOME_PRACTICES',
+    defaultValue: true,
+  );
+
   static bool isEnabled(BrandFeature feature) => switch (feature) {
     BrandFeature.connect => featureConnect,
     BrandFeature.spaces => featureSpaces,
@@ -242,6 +264,8 @@ abstract final class Brand {
     BrandFeature.timer => featureTimer,
     BrandFeature.poems => featurePoems,
     BrandFeature.learn => featureLearn,
+    BrandFeature.fourThoughts => featureFourThoughts,
+    BrandFeature.homePractices => featureHomePractices,
   };
 
   /// Every setting by its key, as compiled into this build. Tests compare it
@@ -253,6 +277,8 @@ abstract final class Brand {
     'BRAND_WORDMARK_FIRST': wordmarkFirst,
     'BRAND_WORDMARK_SECOND': wordmarkSecond,
     'BRAND_LOGO_ASSET': logoAsset,
+    'BRAND_FOUR_THOUGHTS_IMAGE': fourThoughtsImage,
+    'BRAND_FOUR_THOUGHTS_AUDIO': fourThoughtsAudio,
     'BRAND_LANGUAGES': languagesSetting,
     'BRAND_COLOR_PRIMARY': colorPrimary,
     'BRAND_COLOR_PRIMARY_LIGHT': colorPrimaryLight,
@@ -288,6 +314,8 @@ abstract final class Brand {
     'BRAND_FEATURE_TIMER': featureTimer,
     'BRAND_FEATURE_POEMS': featurePoems,
     'BRAND_FEATURE_LEARN': featureLearn,
+    'BRAND_FEATURE_FOUR_THOUGHTS': featureFourThoughts,
+    'BRAND_FEATURE_HOME_PRACTICES': featureHomePractices,
   };
 }
 
@@ -307,4 +335,6 @@ enum BrandFeature {
   timer,
   poems,
   learn,
+  fourThoughts,
+  homePractices,
 }
