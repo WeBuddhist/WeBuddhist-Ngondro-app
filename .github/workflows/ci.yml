@@ -15,10 +15,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  analyze-and-test:
-    name: Analyze & Test
+  changes:
+    name: What changed
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - name: 📂 Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2   # the PR merged into its base, and the base
+
+      - name: 🔎 Look for changes other than Markdown
+        id: diff
+        run: |
+          set -euo pipefail
+          files=$(git diff --name-only HEAD^1 HEAD)
+          echo "$files"
+          if [[ -n "$files" ]] && ! grep -qvE '\.md$' <<< "$files"; then
+            echo "code=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Only Markdown files changed, so the tests are skipped."
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  analyze:
+    name: Analyze & brand tests
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 📂 Checkout
         uses: actions/checkout@v4
@@ -48,11 +75,75 @@ jobs:
       - name: 🔍 Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      - name: 🧪 Test
-        run: flutter test
-
       - name: 🎨 Brand tests
         # Each brand file reaches the build, and WeBuddhist is unchanged.
         run: |
           flutter test --dart-define-from-file=brand/webuddhist/brand.json test/core/brand/
           flutter test --dart-define-from-file=brand/template/brand.json test/core/brand/
+          flutter test --dart-define-from-file=brand/ngondro/brand.json test/core/brand/
+
+  test:
+    name: Test (part ${{ matrix.part }} of 4)
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false   # show every failure, not just the first part's
+      matrix:
+        part: [ 1, 2, 3, 4 ]   # 4 is also in the name above and in PARTS
+    env:
+      PART: ${{ matrix.part }}
+      PARTS: 4
+    steps:
+      - name: 📂 Checkout
+        uses: actions/checkout@v4
+
+      - name: 🐦 Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.41.9
+          cache: true
+
+      - name: 📝 Create placeholder .env files
+        run: |
+          for e in dev staging prod; do
+            printf 'BASE_API_URL=\nLIBRARY_API_URL=\nLIBRARY_CHANTS_TAG_ID=\nAUTH0_SCHEME=\nAUTH0_AUDIENCE=\nENVIRONMENT=%s\n' "$e" > ".env.$e"
+          done
+
+      - name: 📦 flutter pub get
+        run: flutter pub get --enforce-lockfile
+
+      - name: 🧪 Test
+        # Deals the test files out in turn, so each one runs in exactly one part
+        # and a new file needs no setup. Not flutter's --total-shards: it splits
+        # inside each file, so every part would still compile all of them.
+        run: |
+          set -euo pipefail
+          find test -name '*_test.dart' | LC_ALL=C sort \
+            | awk -v part="$PART" -v parts="$PARTS" 'NR % parts == part % parts' > "$RUNNER_TEMP/tests.txt"
+          echo "Part $PART of $PARTS: $(wc -l < "$RUNNER_TEMP/tests.txt") test files"
+          mapfile -t files < "$RUNNER_TEMP/tests.txt"
+          (( ${#files[@]} > 0 ))   # with no files, flutter would run them all
+          flutter test "${files[@]}"
+
+  # One result for the whole run, for a branch rule to require.
+  result:
+    name: Analyze & Test
+    needs: [ changes, analyze, test ]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: ✅ Everything passed, or was skipped for Markdown
+        env:
+          CODE: ${{ needs.changes.outputs.code }}
+          CHANGES: ${{ needs.changes.result }}
+          ANALYZE: ${{ needs.analyze.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "changes: $CHANGES, code: $CODE, analyze: $ANALYZE, test: $TEST"
+          [[ "$CHANGES" == success ]] || exit 1
+          [[ "$CODE" == false ]] && exit 0
+          [[ "$ANALYZE" == success && "$TEST" == success ]]
