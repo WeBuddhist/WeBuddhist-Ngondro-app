@@ -8,7 +8,7 @@ The WeBuddhist app, in Flutter, and the mother app for community apps. A communi
 ## Run and check
 - The Flutter version is pinned in `.fvmrc`. With fvm, use `fvm flutter` and `fvm dart`.
 - Run an app on the testing server: `flutter run --flavor prod -t lib/main_staging.dart --dart-define-from-file=brand/<app>/brand.json`. Without the flag, the app is WeBuddhist.
-- The checks CI runs, in order:
+- The checks CI runs (it splits `flutter test` into four parts that run together, and skips everything when only Markdown changed):
   ```sh
   flutter pub get --enforce-lockfile
   dart run tool/generate_tolgee_bridge.dart --check
@@ -17,6 +17,7 @@ The WeBuddhist app, in Flutter, and the mother app for community apps. A communi
   flutter test
   flutter test --dart-define-from-file=brand/webuddhist/brand.json test/core/brand/
   flutter test --dart-define-from-file=brand/template/brand.json test/core/brand/
+  flutter test --dart-define-from-file=brand/ngondro/brand.json test/core/brand/
   ```
 - `dart run tool/brand.dart doctor <app>` checks a brand folder and this computer's setup for it.
 
