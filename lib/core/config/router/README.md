@@ -122,6 +122,7 @@ above the shell:
 | `/home/group-accumulator/:accumulatorId` | home-group-accumulator | `GroupAccumulatorScreen` — root |
 | `/home/group-events` | home-group-events | `GroupEventsScreen` — root |
 | `/home/events/:eventId` | home-group-event | `GroupEventDetailScreen` (`?prayers=1`, extra `HomeLiveEventEntry?`) — root |
+| `/home/four-thoughts` | home-four-thoughts | `FourThoughtsScreen` (`?thought=0`–`3`); opens Home when `BRAND_FEATURE_FOUR_THOUGHTS` is off — root |
 | `/home/poems` | home-poems | `PoemsViewerScreen` (`?poemId=` or extra `initialPoemId`) — root |
 | `/home/posts/:postId` | home-connect-post | `ConnectPostDetailScreen` — root |
 | `/home/timers` | home-timers | `PresetTimersScreen` |

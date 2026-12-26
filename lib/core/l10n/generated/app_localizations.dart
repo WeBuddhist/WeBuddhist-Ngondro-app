@@ -10572,6 +10572,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open WeBuddhist'**
   String get home_widget_open_app;
+
+  /// Four thoughts card on Home: read out by screen readers for tapping the card, which opens the thought's verse and meaning
+  ///
+  /// In en, this message translates to:
+  /// **'Reflect on this'**
+  String get four_thoughts_reflect;
+
+  /// Four thoughts screen: name of the icon button that hides the words so only the painting shows
+  ///
+  /// In en, this message translates to:
+  /// **'Show thangka'**
+  String get four_thoughts_show_image;
+
+  /// Four thoughts screen: name of the icon button that brings the words back over the painting
+  ///
+  /// In en, this message translates to:
+  /// **'Show verse'**
+  String get four_thoughts_show_verse;
+
+  /// Four thoughts screen: read out by screen readers for the painting
+  ///
+  /// In en, this message translates to:
+  /// **'Thangka painting'**
+  String get four_thoughts_image_label;
+
+  /// Four thoughts: name of the crossed-out speaker button that starts the quiet music
+  ///
+  /// In en, this message translates to:
+  /// **'Turn sound on'**
+  String get four_thoughts_sound_on;
+
+  /// Four thoughts: name of the speaker button that stops the quiet music
+  ///
+  /// In en, this message translates to:
+  /// **'Turn sound off'**
+  String get four_thoughts_sound_off;
 }
 
 class _AppLocalizationsDelegate

@@ -31,7 +31,11 @@ class _VersePager extends StatelessWidget {
 void main() {
   late ProviderContainer container;
 
-  Future<void> pump(WidgetTester tester, {bool settled = true}) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    bool settled = true,
+    Widget? fourThoughts,
+  }) async {
     container = ProviderContainer(
       overrides: [
         homeLiveNowProvider.overrideWith((ref) => ref.watch(_liveNow)),
@@ -43,16 +47,17 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(
+        child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: SingleChildScrollView(
               child: HomeLeadSections(
-                verseOfDay: _VersePager(),
-                shortcuts: Text('Shortcuts'),
-                myPractices: Text('My practices'),
-                myEvents: Text('Events'),
+                fourThoughts: fourThoughts,
+                verseOfDay: const _VersePager(),
+                shortcuts: const Text('Shortcuts'),
+                myPractices: const Text('My practices'),
+                myEvents: const Text('Events'),
               ),
             ),
           ),
@@ -189,5 +194,27 @@ void main() {
       expect(find.byType(VerseOfDaySkeleton), findsNothing);
       expect(find.text('Verse 0'), findsOneWidget);
     });
+  });
+
+  testWidgets('the four thoughts always lead, and wait for nothing', (
+    tester,
+  ) async {
+    const labels = ['Events', 'Verse 0', 'My practices', 'Four thoughts'];
+    const expected = ['Four thoughts', 'My practices', 'Verse 0', 'Events'];
+    await pump(
+      tester,
+      settled: false,
+      fourThoughts: const Text('Four thoughts'),
+    );
+    expect(find.byType(VerseOfDaySkeleton), findsNothing);
+    expect(order(tester, labels), expected);
+
+    await setLive(tester, _live);
+    expect(order(tester, labels), expected);
+    expect(order(tester, ['Shortcuts', 'Live Events', 'Four thoughts']), [
+      'Four thoughts',
+      'Live Events',
+      'Shortcuts',
+    ]);
   });
 }

@@ -128,10 +128,14 @@ class VerseOfDayPageDots extends StatelessWidget {
     super.key,
     required this.count,
     required this.current,
+    this.color,
   });
 
   final int count;
   final int current;
+
+  /// For dots over an image; the theme's greys when null.
+  final Color? color;
 
   static const _size = 6.0;
   static const _activeWidth = 18.0;
@@ -139,8 +143,10 @@ class VerseOfDayPageDots extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final active = isDark ? AppColors.grey400 : AppColors.grey800;
-    final inactive = isDark ? AppColors.grey900 : AppColors.grey300;
+    final active = color ?? (isDark ? AppColors.grey400 : AppColors.grey800);
+    final inactive =
+        color?.withValues(alpha: 0.4) ??
+        (isDark ? AppColors.grey900 : AppColors.grey300);
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,

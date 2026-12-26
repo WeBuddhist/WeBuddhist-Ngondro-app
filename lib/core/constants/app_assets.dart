@@ -134,6 +134,7 @@ class AppAssets {
   static const IconData minusCircle = PhosphorIconsRegular.minusCircle;
   static const IconData play = PhosphorIconsFill.play;
   static const IconData pause = PhosphorIconsFill.pause;
+
   /// Learn feed: leave clean view (post info and buttons hidden).
   static const IconData cornersIn = PhosphorIconsRegular.cornersIn;
   static const IconData list = PhosphorIconsRegular.list;
@@ -150,6 +151,7 @@ class AppAssets {
   static const IconData image = PhosphorIconsRegular.image;
 
   // ========== MARKDOWN EDITOR ICONS ==========
+  static const IconData textLetter = PhosphorIconsRegular.textT;
   static const IconData textBold = PhosphorIconsRegular.textB;
   static const IconData textItalic = PhosphorIconsRegular.textItalic;
   static const IconData textHeading = PhosphorIconsRegular.textH;
@@ -166,6 +168,8 @@ class AppAssets {
   static const IconData timerAmbientSound = PhosphorIconsRegular.waveform;
   static const IconData speakerSimpleHigh =
       PhosphorIconsRegular.speakerSimpleHigh;
+  static const IconData speakerSimpleSlash =
+      PhosphorIconsRegular.speakerSimpleSlash;
   static const IconData speakerSimpleX = PhosphorIconsRegular.speakerSimpleX;
   static const IconData download = PhosphorIconsRegular.downloadSimple;
   static const IconData headphones = PhosphorIconsRegular.headphones;

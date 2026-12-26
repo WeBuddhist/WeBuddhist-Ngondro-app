@@ -340,7 +340,21 @@ Future<List<CheckResult>> runDoctor(
   final Map<String, Object?>? values = _checkBrandFile(root, appId, results);
   if (values != null) {
     _checkPackage(root, appId, values, results);
-    _checkLogo(root, values, results);
+    _checkAsset(root, values, 'BRAND_LOGO_ASSET', 'logo', results);
+    _checkAsset(
+      root,
+      values,
+      'BRAND_FOUR_THOUGHTS_IMAGE',
+      'four thoughts image',
+      results,
+    );
+    _checkAsset(
+      root,
+      values,
+      'BRAND_FOUR_THOUGHTS_AUDIO',
+      'four thoughts audio',
+      results,
+    );
     if (!reservedAppIds.contains(appId)) {
       results.add(_checkAssetsFolder(root, appId));
     }
@@ -568,32 +582,36 @@ Set<String> _firebaseAndroidPackages(File file) {
   return packages;
 }
 
-void _checkLogo(
+/// Checks the file [key] names, called [label] in the results, is there and
+/// in the app.
+void _checkAsset(
   Directory root,
   Map<String, Object?> values,
+  String key,
+  String label,
   List<CheckResult> results,
 ) {
-  final Object? logo = values['BRAND_LOGO_ASSET'];
-  if (logo is! String || logo.isEmpty) return;
-  if (!File(_join(root.path, logo)).existsSync()) {
+  final Object? asset = values[key];
+  if (asset is! String || asset.isEmpty) return;
+  if (!File(_join(root.path, asset)).existsSync()) {
     results.add(
       CheckResult(
         CheckStatus.fail,
-        'The logo $logo is missing',
-        fix: 'add the image there, or set BRAND_LOGO_ASSET to ""',
+        'The $label $asset is missing',
+        fix: 'add the file there, or set $key to ""',
       ),
     );
     return;
   }
   // Flutter bundles a listed folder's own files, not its subfolders'.
   final List<String> bundled = _bundledAssets(root);
-  final String folder = logo.substring(0, logo.lastIndexOf('/') + 1);
+  final String folder = asset.substring(0, asset.lastIndexOf('/') + 1);
   results.add(
-    bundled.contains(logo) || bundled.contains(folder)
-        ? CheckResult(CheckStatus.pass, 'The logo $logo is in the app')
+    bundled.contains(asset) || bundled.contains(folder)
+        ? CheckResult(CheckStatus.pass, 'The $label $asset is in the app')
         : CheckResult(
           CheckStatus.fail,
-          'The logo $logo isn\'t in a folder the app includes',
+          'The $label $asset isn\'t in a folder the app includes',
           fix:
               'move it to the brand\'s assets folder, which pubspec.yaml lists',
         ),
