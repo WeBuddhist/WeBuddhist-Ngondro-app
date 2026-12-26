@@ -3,6 +3,7 @@ import 'package:flutter_pecha/core/brand/brand.dart';
 import 'package:flutter_pecha/core/extensions/context_ext.dart';
 import 'package:flutter_pecha/features/home/presentation/screens/main_navigation_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_pecha/features/four_thoughts/presentation/widgets/four_thoughts_card.dart';
 import 'package:flutter_pecha/features/home/presentation/providers/use_case_providers.dart';
 import 'package:flutter_pecha/core/config/locale/locale_notifier.dart';
 import 'package:flutter_pecha/core/services/service_providers.dart';
@@ -394,49 +395,67 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Widget _buildBody(BuildContext context, AppLocalizations localizations) {
     return Expanded(
-      child: RefreshIndicator(
-        onRefresh: _onRefresh,
-        child: NotificationListener<ScrollNotification>(
-          onNotification:
-              (notification) => HomeFeedSliver.onScroll(ref, notification),
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverToBoxAdapter(
-                // Live Events or Verse of the day first, as sessions come
-                // and go.
-                child: HomeLeadSections(
-                  verseOfDay: _buildVerseOfDaySection(),
-                  shortcuts:
-                      HomeShortcutsRow.hasShortcuts
-                          ? HomeShortcutsRow(
-                            onTimerTap:
-                                () => _openGatedFeature(
-                                  '/home/timers',
-                                  feature: 'timer',
-                                ),
-                            onMalaTap:
-                                () => _openGatedFeature(
-                                  '/mala',
-                                  feature: 'mala',
-                                  extra: {'source': MalaOpenSource.home},
-                                ),
-                          )
-                          : null,
-                  myPractices:
-                      Brand.featurePractice ? _buildMyPracticesSection() : null,
-                  myEvents:
-                      Brand.featureSpaces ? const HomeMyEventsSection() : null,
+      child: LayoutBuilder(
+        builder:
+            (context, constraints) => RefreshIndicator(
+              onRefresh: _onRefresh,
+              child: NotificationListener<ScrollNotification>(
+                onNotification:
+                    (notification) =>
+                        HomeFeedSliver.onScroll(ref, notification),
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      // Live Events or Verse of the day first, as sessions come
+                      // and go.
+                      child: HomeLeadSections(
+                        fourThoughts:
+                            Brand.featureFourThoughts
+                                ? FourThoughtsCard(
+                                  height:
+                                      constraints.maxHeight *
+                                      HomeScreenConstants
+                                          .fourThoughtsHeightShare,
+                                )
+                                : null,
+                        verseOfDay: _buildVerseOfDaySection(),
+                        shortcuts:
+                            Brand.featureHomePractices &&
+                                    HomeShortcutsRow.hasShortcuts
+                                ? HomeShortcutsRow(
+                                  onTimerTap:
+                                      () => _openGatedFeature(
+                                        '/home/timers',
+                                        feature: 'timer',
+                                      ),
+                                  onMalaTap:
+                                      () => _openGatedFeature(
+                                        '/mala',
+                                        feature: 'mala',
+                                        extra: {'source': MalaOpenSource.home},
+                                      ),
+                                )
+                                : null,
+                        myPractices:
+                            Brand.featurePractice && Brand.featureHomePractices
+                                ? _buildMyPracticesSection()
+                                : null,
+                        myEvents:
+                            Brand.featureSpaces
+                                ? const HomeMyEventsSection()
+                                : null,
+                      ),
+                    ),
+                    const HomeFeedSliver(),
+                    // Room below the last row, clear of the bottom navigation.
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: HomeScreenConstants.cardSpacing),
+                    ),
+                  ],
                 ),
               ),
-              const HomeFeedSliver(),
-              // Room below the last row, clear of the bottom navigation.
-              const SliverToBoxAdapter(
-                child: SizedBox(height: HomeScreenConstants.cardSpacing),
-              ),
-            ],
-          ),
-        ),
+            ),
       ),
     );
   }

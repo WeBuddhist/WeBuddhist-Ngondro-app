@@ -17,6 +17,7 @@ import 'package:flutter_pecha/features/calendar/presentation/screens/calendar_as
 import 'package:flutter_pecha/features/calendar/presentation/screens/tibetan_calendar_screen.dart';
 import 'package:flutter_pecha/features/connect/presentation/screens/connect_post_detail_screen.dart';
 import 'package:flutter_pecha/features/connect/domain/entities/connect_post.dart';
+import 'package:flutter_pecha/features/four_thoughts/presentation/screens/four_thoughts_screen.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_accumulator.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_practice.dart';
 import 'package:flutter_pecha/features/group_profile/domain/entities/group_profile.dart';
@@ -516,6 +517,22 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                       state.uri.queryParameters['poemId'];
                   return PoemsViewerScreen(initialPoemId: initialPoemId);
                 },
+              ),
+              GoRoute(
+                path: "four-thoughts",
+                name: "home-four-thoughts",
+                parentNavigatorKey: rootNavigatorKey,
+                redirect:
+                    (_, __) =>
+                        Brand.featureFourThoughts ? null : AppRoutes.home,
+                builder:
+                    (context, state) => FourThoughtsScreen(
+                      initialThought:
+                          int.tryParse(
+                            state.uri.queryParameters['thought'] ?? '',
+                          ) ??
+                          0,
+                    ),
               ),
               GoRoute(
                 path: "posts/:postId",

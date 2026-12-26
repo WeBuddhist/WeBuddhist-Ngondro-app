@@ -5,6 +5,8 @@
   "BRAND_WORDMARK_FIRST": "We",
   "BRAND_WORDMARK_SECOND": "Buddhist",
   "BRAND_LOGO_ASSET": "assets/images/webuddhist_logo.png",
+  "BRAND_FOUR_THOUGHTS_IMAGE": "",
+  "BRAND_FOUR_THOUGHTS_AUDIO": "",
   "BRAND_LANGUAGES": "en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it",
   "BRAND_COLOR_PRIMARY": "0xFFE94043",
   "BRAND_COLOR_PRIMARY_LIGHT": "0xFFED6669",
@@ -39,5 +41,7 @@
   "BRAND_FEATURE_CALENDAR": true,
   "BRAND_FEATURE_TIMER": true,
   "BRAND_FEATURE_POEMS": true,
-  "BRAND_FEATURE_LEARN": true
+  "BRAND_FEATURE_LEARN": true,
+  "BRAND_FEATURE_FOUR_THOUGHTS": false,
+  "BRAND_FEATURE_HOME_PRACTICES": true
 }

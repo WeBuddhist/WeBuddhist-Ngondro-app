@@ -5,6 +5,8 @@
   "BRAND_WORDMARK_FIRST": "Ngondro",
   "BRAND_WORDMARK_SECOND": "",
   "BRAND_LOGO_ASSET": "brand/ngondro/assets/logo.png",
+  "BRAND_FOUR_THOUGHTS_IMAGE": "brand/ngondro/assets/thangka.jpg",
+  "BRAND_FOUR_THOUGHTS_AUDIO": "brand/ngondro/assets/four-thoughts-flute.m4a",
   "BRAND_LANGUAGES": "en,zh,zh-Hans,bo,hi,mr,mn,ne,th,my,vi,si,it",
   "BRAND_COLOR_PRIMARY": "0xFFB8832A",
   "BRAND_COLOR_PRIMARY_LIGHT": "0xFFC69C55",
@@ -39,5 +41,7 @@
   "BRAND_FEATURE_CALENDAR": false,
   "BRAND_FEATURE_TIMER": false,
   "BRAND_FEATURE_POEMS": false,
-  "BRAND_FEATURE_LEARN": false
+  "BRAND_FEATURE_LEARN": false,
+  "BRAND_FEATURE_FOUR_THOUGHTS": true,
+  "BRAND_FEATURE_HOME_PRACTICES": false
 }

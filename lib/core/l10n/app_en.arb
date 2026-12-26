@@ -3580,5 +3580,29 @@
   "home_widget_open_app": "Open WeBuddhist",
   "@home_widget_open_app": {
     "description": "Home screen widget: small button-like label under home_widget_verse_ready; tapping the widget opens the app"
+  },
+  "four_thoughts_reflect": "Reflect on this",
+  "@four_thoughts_reflect": {
+    "description": "Four thoughts card on Home: read out by screen readers for tapping the card, which opens the thought's verse and meaning"
+  },
+  "four_thoughts_show_image": "Show thangka",
+  "@four_thoughts_show_image": {
+    "description": "Four thoughts screen: name of the icon button that hides the words so only the painting shows"
+  },
+  "four_thoughts_show_verse": "Show verse",
+  "@four_thoughts_show_verse": {
+    "description": "Four thoughts screen: name of the icon button that brings the words back over the painting"
+  },
+  "four_thoughts_image_label": "Thangka painting",
+  "@four_thoughts_image_label": {
+    "description": "Four thoughts screen: read out by screen readers for the painting"
+  },
+  "four_thoughts_sound_on": "Turn sound on",
+  "@four_thoughts_sound_on": {
+    "description": "Four thoughts: name of the crossed-out speaker button that starts the quiet music"
+  },
+  "four_thoughts_sound_off": "Turn sound off",
+  "@four_thoughts_sound_off": {
+    "description": "Four thoughts: name of the speaker button that stops the quiet music"
   }
 }
